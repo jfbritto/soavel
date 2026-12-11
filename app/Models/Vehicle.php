@@ -23,6 +23,26 @@ class Vehicle extends Model
         });
     }
 
+    /**
+     * Valores aceitos pelo enum vehicles.transmissao. Formulários, validação e
+     * filtros usam esta lista: em 11/12/2026 a troca tinha uma lista própria com
+     * um valor que o banco não aceitava, e a venda dava 500.
+     */
+    public const TRANSMISSOES = [
+        'manual'          => 'Manual',
+        'automatico'      => 'Automático',
+        'automatizado'    => 'Automatizado',
+        'cvt'             => 'CVT',
+        'semi_automatico' => 'Semi-automático',
+    ];
+
+    /** Portas aceitas; 0 identifica moto. */
+    public const PORTAS = [
+        4 => '4',
+        2 => '2',
+        0 => 'Moto',
+    ];
+
     protected $fillable = [
         'marca', 'modelo', 'versao', 'ano_fabricacao', 'ano_modelo',
         'km', 'preco', 'preco_compra', 'cor', 'combustivel', 'transmissao',
@@ -127,6 +147,11 @@ class Vehicle extends Model
     public function getKmFormatadoAttribute(): string
     {
         return number_format($this->km, 0, ',', '.') . ' km';
+    }
+
+    public function getTransmissaoLabelAttribute(): string
+    {
+        return self::TRANSMISSOES[$this->transmissao] ?? (string) $this->transmissao;
     }
 
     public function getStatusLabelAttribute(): string

@@ -126,10 +126,9 @@
                         <label>Transmissão</label>
                         <select name="transmissao" class="form-control">
                             <option value="">Todas</option>
-                            <option value="manual"       {{ request('transmissao') === 'manual' ? 'selected' : '' }}>Manual</option>
-                            <option value="automatico"   {{ request('transmissao') === 'automatico' ? 'selected' : '' }}>Automático</option>
-                            <option value="automatizado" {{ request('transmissao') === 'automatizado' ? 'selected' : '' }}>Automatizado</option>
-                            <option value="cvt"          {{ request('transmissao') === 'cvt' ? 'selected' : '' }}>CVT</option>
+                            @foreach(\App\Models\Vehicle::TRANSMISSOES as $val => $lbl)
+                                <option value="{{ $val }}" {{ request('transmissao') === $val ? 'selected' : '' }}>{{ $lbl }}</option>
+                            @endforeach
                         </select>
                     </div>
 

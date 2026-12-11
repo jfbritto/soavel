@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Vehicle;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreSaleRequest extends FormRequest
 {
@@ -10,6 +12,12 @@ class StoreSaleRequest extends FormRequest
     {
         return true;
     }
+
+    /**
+     * Campos do bloco de troca que já vêm preenchidos no formulário. Não contam
+     * para saber se o usuário começou a preencher o bloco.
+     */
+    private const CAMPOS_COM_PADRAO = ['portas'];
 
     /**
      * Veículos de troca só fazem sentido em permuta/misto. Blocos do formulário
@@ -30,7 +38,11 @@ class StoreSaleRequest extends FormRequest
                 return false;
             }
 
-            foreach ($troca as $valor) {
+            foreach ($troca as $campo => $valor) {
+                if (in_array($campo, self::CAMPOS_COM_PADRAO, true)) {
+                    continue;
+                }
+
                 if ($valor !== null && $valor !== '') {
                     return true;
                 }
@@ -70,7 +82,8 @@ class StoreSaleRequest extends FormRequest
             'trocas.*.cor'              => 'required|string|max:30',
             'trocas.*.categoria'        => 'required|in:hatch,sedan,suv,pickup,van,esportivo,outro',
             'trocas.*.combustivel'      => 'required|in:gasolina,etanol,flex,diesel,gnv,hibrido,eletrico',
-            'trocas.*.transmissao'      => 'required|in:manual,automatico,cvt,semi_automatico',
+            'trocas.*.transmissao'      => ['required', Rule::in(array_keys(Vehicle::TRANSMISSOES))],
+            'trocas.*.portas'           => ['nullable', 'integer', Rule::in(array_keys(Vehicle::PORTAS))],
         ];
     }
 }

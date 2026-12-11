@@ -173,10 +173,9 @@
                 <div class="form-group">
                     <label class="font-weight-bold" style="font-size:.85rem">Transmissão <span class="text-danger">*</span></label>
                     <select name="transmissao" class="form-control" required>
-                        <option value="manual"      {{ (old('transmissao', $vehicle?->transmissao ?? 'manual') === 'manual')      ? 'selected' : '' }}>Manual</option>
-                        <option value="automatico"  {{ (old('transmissao', $vehicle?->transmissao) === 'automatico')  ? 'selected' : '' }}>Automático</option>
-                        <option value="automatizado"{{ (old('transmissao', $vehicle?->transmissao) === 'automatizado')? 'selected' : '' }}>Automatizado</option>
-                        <option value="cvt"         {{ (old('transmissao', $vehicle?->transmissao) === 'cvt')         ? 'selected' : '' }}>CVT</option>
+                        @foreach(\App\Models\Vehicle::TRANSMISSOES as $val => $lbl)
+                            <option value="{{ $val }}" {{ (old('transmissao', $vehicle?->transmissao ?? 'manual') === $val) ? 'selected' : '' }}>{{ $lbl }}</option>
+                        @endforeach
                     </select>
                 </div>
             </div>

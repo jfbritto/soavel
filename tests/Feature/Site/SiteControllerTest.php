@@ -44,6 +44,29 @@ class SiteControllerTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_estoque_filters_by_semi_automatico_and_shows_label()
+    {
+        Vehicle::factory()->disponivel()->create(['modelo' => 'Biz 125', 'transmissao' => 'semi_automatico']);
+        Vehicle::factory()->disponivel()->create(['modelo' => 'Corolla', 'transmissao' => 'automatico']);
+
+        $response = $this->get('/estoque?transmissao=semi_automatico');
+        $response->assertStatus(200);
+        $response->assertSee('value="semi_automatico"', false);
+        $response->assertSee('Biz 125');
+        $response->assertDontSee('Corolla');
+        $response->assertSee('Semi-automático');
+        $response->assertDontSee('Semi_automatico');
+    }
+
+    public function test_vehicle_detail_shows_transmissao_label()
+    {
+        $vehicle = Vehicle::factory()->disponivel()->create(['transmissao' => 'semi_automatico']);
+
+        $response = $this->get('/estoque/' . $vehicle->slug);
+        $response->assertSee('Semi-automático');
+        $response->assertDontSee('Semi_automatico');
+    }
+
     public function test_vehicle_detail_page()
     {
         $vehicle = Vehicle::factory()->disponivel()->create();
