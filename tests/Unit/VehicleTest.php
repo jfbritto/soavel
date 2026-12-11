@@ -39,6 +39,15 @@ class VehicleTest extends TestCase
         $this->assertStringContainsString('45', $vehicle->kmFormatado);
     }
 
+    public function test_transmissao_label_accessor()
+    {
+        $this->assertEquals('Semi-automático', Vehicle::factory()->make(['transmissao' => 'semi_automatico'])->transmissao_label);
+        $this->assertEquals('Automático', Vehicle::factory()->make(['transmissao' => 'automatico'])->transmissao_label);
+        $this->assertEquals('Automatizado', Vehicle::factory()->make(['transmissao' => 'automatizado'])->transmissao_label);
+        $this->assertEquals('CVT', Vehicle::factory()->make(['transmissao' => 'cvt'])->transmissao_label);
+        $this->assertEquals('Manual', Vehicle::factory()->make(['transmissao' => 'manual'])->transmissao_label);
+    }
+
     public function test_status_label_accessor()
     {
         $vehicle = Vehicle::factory()->create(['status' => 'disponivel']);

@@ -86,7 +86,7 @@ class SaleController extends Controller
                     'categoria'      => $troca['categoria'],
                     'combustivel'    => $troca['combustivel'],
                     'transmissao'    => $troca['transmissao'],
-                    'portas'         => 4,
+                    'portas'         => (int) ($troca['portas'] ?? 4),
                     'preco_compra'   => $valorTroca,
                     'preco'          => $valorTroca ?? 0,
                     'status'         => 'disponivel',

@@ -144,11 +144,23 @@
                 <select name="trocas[{{ $i }}][transmissao]" id="troca_transmissao_{{ $i }}"
                     class="form-control @error("$k.transmissao") is-invalid @enderror">
                     <option value="">— Selecionar —</option>
-                    @foreach(['manual'=>'Manual','automatico'=>'Automático','cvt'=>'CVT','semi_automatico'=>'Semi-automático'] as $val => $lbl)
+                    @foreach(\App\Models\Vehicle::TRANSMISSOES as $val => $lbl)
                         <option value="{{ $val }}" {{ (($t['transmissao'] ?? '') === $val) ? 'selected' : '' }}>{{ $lbl }}</option>
                     @endforeach
                 </select>
                 @error("$k.transmissao")<span class="invalid-feedback">{{ $message }}</span>@enderror
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group mb-0">
+                <label for="troca_portas_{{ $i }}">Portas</label>
+                <select name="trocas[{{ $i }}][portas]" id="troca_portas_{{ $i }}"
+                    class="form-control @error("$k.portas") is-invalid @enderror">
+                    @foreach(\App\Models\Vehicle::PORTAS as $val => $lbl)
+                        <option value="{{ $val }}" {{ ((string) ($t['portas'] ?? '4') === (string) $val) ? 'selected' : '' }}>{{ $lbl }}</option>
+                    @endforeach
+                </select>
+                @error("$k.portas")<span class="invalid-feedback">{{ $message }}</span>@enderror
             </div>
         </div>
     </div>

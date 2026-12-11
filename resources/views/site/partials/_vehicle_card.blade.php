@@ -41,7 +41,7 @@
             <div class="vehicle-specs">
                 <span class="vehicle-spec-pill"><i class="fas fa-tachometer-alt"></i> {{ $vehicle->km_formatado }}</span>
                 <span class="vehicle-spec-pill"><i class="fas fa-gas-pump"></i> {{ ucfirst($vehicle->combustivel) }}</span>
-                <span class="vehicle-spec-pill"><i class="fas fa-cog"></i> {{ ucfirst($vehicle->transmissao) }}</span>
+                <span class="vehicle-spec-pill"><i class="fas fa-cog"></i> {{ $vehicle->transmissao_label }}</span>
             </div>
             <div class="vehicle-card-price">{{ $vehicle->preco_formatado }}</div>
             <div class="vehicle-card-actions">

@@ -210,6 +210,105 @@ class SaleControllerTest extends TestCase
         $this->assertEquals(2, Vehicle::count()); // vendido + 1 troca
     }
 
+    /**
+     * Caso real de 11/12/2026 em uma das lojas: uma Honda Biz 125 (moto de câmbio
+     * semi-automático) entrou na troca e o banco recusou o valor, dando 500.
+     */
+    public function test_store_creates_troca_with_semi_automatico_transmission()
+    {
+        $payload = $this->salePayload([
+            'trocas' => [
+                $this->trocaPayload(['marca' => 'Honda', 'modelo' => 'Biz 125', 'transmissao' => 'semi_automatico']),
+            ],
+        ]);
+
+        $response = $this->actingAs($this->user)->post(route('admin.sales.store'), $payload);
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect();
+
+        $this->assertDatabaseHas('vehicles', ['modelo' => 'Biz 125', 'transmissao' => 'semi_automatico']);
+    }
+
+    public function test_store_creates_troca_with_automatizado_transmission()
+    {
+        $payload = $this->salePayload([
+            'trocas' => [
+                $this->trocaPayload(['modelo' => 'Palio Dualogic', 'transmissao' => 'automatizado']),
+            ],
+        ]);
+
+        $response = $this->actingAs($this->user)->post(route('admin.sales.store'), $payload);
+        $response->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('vehicles', ['modelo' => 'Palio Dualogic', 'transmissao' => 'automatizado']);
+    }
+
+    public function test_store_saves_portas_of_troca_vehicle()
+    {
+        $payload = $this->salePayload([
+            'trocas' => [
+                $this->trocaPayload(['marca' => 'Honda', 'modelo' => 'PCX 160', 'portas' => 0]),
+                $this->trocaPayload(['modelo' => 'Uno', 'portas' => 2]),
+            ],
+        ]);
+
+        $response = $this->actingAs($this->user)->post(route('admin.sales.store'), $payload);
+        $response->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('vehicles', ['modelo' => 'PCX 160', 'portas' => 0]);
+        $this->assertDatabaseHas('vehicles', ['modelo' => 'Uno', 'portas' => 2]);
+    }
+
+    public function test_store_troca_without_portas_defaults_to_four()
+    {
+        $payload = $this->salePayload(['trocas' => [$this->trocaPayload(['modelo' => 'Argo'])]]);
+
+        $response = $this->actingAs($this->user)->post(route('admin.sales.store'), $payload);
+        $response->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('vehicles', ['modelo' => 'Argo', 'portas' => 4]);
+    }
+
+    public function test_store_rejects_invalid_portas_on_troca()
+    {
+        $payload = $this->salePayload(['trocas' => [$this->trocaPayload(['portas' => 3])]]);
+
+        $response = $this->actingAs($this->user)->post(route('admin.sales.store'), $payload);
+        $response->assertSessionHasErrors('trocas.0.portas');
+    }
+
+    /**
+     * O seletor de portas já vem marcado com 4 no formulário. Um bloco de troca
+     * que o usuário não preencheu continua sendo descartado por causa disso.
+     */
+    public function test_store_ignores_blank_troca_block_with_default_portas()
+    {
+        $payload = $this->salePayload([
+            'tipo_pagamento' => 'permuta',
+            'trocas' => [
+                $this->trocaPayload(),
+                ['valor_troca' => '', 'marca' => '', 'modelo' => '', 'versao' => '', 'ano_fabricacao' => '', 'ano_modelo' => '', 'km' => '', 'cor' => '', 'categoria' => '', 'combustivel' => '', 'transmissao' => '', 'portas' => '4'],
+            ],
+        ]);
+
+        $response = $this->actingAs($this->user)->post(route('admin.sales.store'), $payload);
+        $response->assertSessionHasNoErrors();
+
+        $sale = Sale::where('vehicle_id', $payload['vehicle_id'])->firstOrFail();
+        $this->assertCount(1, $sale->trocaVehicles);
+    }
+
+    public function test_create_form_offers_every_transmission_and_portas_on_troca()
+    {
+        $response = $this->actingAs($this->user)->get(route('admin.sales.create'));
+        $response->assertStatus(200);
+
+        foreach (['manual', 'automatico', 'automatizado', 'cvt', 'semi_automatico'] as $valor) {
+            $response->assertSee('value="' . $valor . '"', false);
+        }
+        $response->assertSee('trocas[0][portas]', false);
+    }
+
     public function test_store_permuta_without_troca_is_still_allowed()
     {
         $payload = $this->salePayload(['tipo_pagamento' => 'permuta']);

@@ -17,7 +17,7 @@
     "model": "{{ $vehicle->modelo }}",
     "vehicleModelDate": "{{ $vehicle->ano_modelo }}",
     "modelDate": "{{ $vehicle->ano_modelo }}",
-    "vehicleTransmission": "{{ $vehicle->transmissao }}",
+    "vehicleTransmission": "{{ $vehicle->transmissao_label }}",
     "driveWheelConfiguration": "FWD",
     "numberOfDoors": "{{ $vehicle->portas }}",
     "bodyType": "{{ $vehicle->categoria }}",
@@ -170,7 +170,7 @@
                         </div>
                         <div class="col-6 col-md-3 mb-3 text-center">
                             <i class="fas fa-cog fa-lg mb-1" style="color:var(--azul-claro)"></i>
-                            <div class="font-weight-700">{{ ucfirst($vehicle->transmissao) }}</div>
+                            <div class="font-weight-700">{{ $vehicle->transmissao_label }}</div>
                             <small class="text-muted">Transmissão</small>
                         </div>
                         @if($vehicle->motorizacao)
@@ -248,7 +248,7 @@
                         </div>
                         <div class="d-flex justify-content-between mb-3 pb-2 border-bottom" style="font-size:.85rem">
                             <span class="text-muted"><i class="fas fa-cog mr-1"></i>Câmbio</span>
-                            <strong>{{ ucfirst($vehicle->transmissao) }}</strong>
+                            <strong>{{ $vehicle->transmissao_label }}</strong>
                         </div>
                         <div class="d-flex justify-content-between mb-3" style="font-size:.85rem">
                             <span class="text-muted"><i class="fas fa-gas-pump mr-1"></i>Combustível</span>

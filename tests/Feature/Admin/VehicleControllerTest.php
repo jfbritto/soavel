@@ -77,6 +77,35 @@ class VehicleControllerTest extends TestCase
         $this->assertEquals(2, VehicleFeature::count());
     }
 
+    public function test_store_accepts_semi_automatico_transmission()
+    {
+        $data = [
+            'marca' => 'Honda',
+            'modelo' => 'Biz 125',
+            'ano_fabricacao' => 2026,
+            'ano_modelo' => 2027,
+            'km' => 0,
+            'preco' => 20000,
+            'cor' => 'Vermelha',
+            'combustivel' => 'flex',
+            'transmissao' => 'semi_automatico',
+            'portas' => 0,
+            'categoria' => 'outro',
+            'status' => 'disponivel',
+        ];
+
+        $response = $this->actingAs($this->user)->post(route('admin.vehicles.store'), $data);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('vehicles', ['modelo' => 'Biz 125', 'transmissao' => 'semi_automatico']);
+    }
+
+    public function test_create_form_offers_semi_automatico()
+    {
+        $response = $this->actingAs($this->user)->get(route('admin.vehicles.create'));
+        $response->assertSee('value="semi_automatico"', false);
+    }
+
     public function test_store_validates_required_fields()
     {
         $response = $this->actingAs($this->user)->post(route('admin.vehicles.store'), []);

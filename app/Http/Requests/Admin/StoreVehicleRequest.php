@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Vehicle;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreVehicleRequest extends FormRequest
 {
@@ -24,8 +26,8 @@ class StoreVehicleRequest extends FormRequest
             'preco_compra'   => 'nullable|numeric|min:0',
             'cor'            => 'required|string|max:40',
             'combustivel'    => 'required|in:gasolina,etanol,flex,diesel,gnv,hibrido,eletrico',
-            'transmissao'    => 'required|in:manual,automatico,automatizado,cvt',
-            'portas'         => 'required|integer|in:0,2,4',
+            'transmissao'    => ['required', Rule::in(array_keys(Vehicle::TRANSMISSOES))],
+            'portas'         => ['required', 'integer', Rule::in(array_keys(Vehicle::PORTAS))],
             'motorizacao'    => 'nullable|string|max:20',
             'categoria'      => 'required|in:hatch,sedan,suv,pickup,van,esportivo,outro',
             'status'         => 'required|in:disponivel,reservado,vendido',

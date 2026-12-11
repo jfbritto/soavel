@@ -95,7 +95,7 @@
                                 <dd class="col-7 mb-0">{{ ucfirst($vehicle->combustivel) }}</dd>
 
                                 <dt class="col-5 text-muted font-weight-normal" style="font-size:.85rem">Transmissão</dt>
-                                <dd class="col-7 mb-0">{{ ucfirst($vehicle->transmissao) }}</dd>
+                                <dd class="col-7 mb-0">{{ $vehicle->transmissao_label }}</dd>
 
                                 <dt class="col-5 text-muted font-weight-normal" style="font-size:.85rem">Portas</dt>
                                 <dd class="col-7 mb-0">{{ $vehicle->portas ?: 'Moto' }}</dd>
